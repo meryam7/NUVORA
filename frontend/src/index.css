@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ivory: #f8f6f0;
+  --color-beige: #e8dfd0;
+  --color-gold: #b99a70;
+  --color-bronze: #7a5f38;
+  --color-navy: #202d3a;
+  --color-navy-2: #2c3c4c;
+  --color-sage: #899681;
+  --color-sage-dark: #4f5d48;
+  --color-ink: #292929;
+  --color-mute: #62625e;
+  --color-line: #ddd5c7;
+  --color-danger: #9b2f22;
+  --color-ok: #3d6545;
+  --color-warn: #875a10;
+  --font-display: 'Marcellus', 'Tajawal', Georgia, serif;
+  --font-sans: 'Figtree Variable', 'Tajawal', system-ui, sans-serif;
+  --radius-sm: 2px;
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  html { background: var(--color-ivory); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; scroll-padding-top: 6rem; }
+  html[lang='ar'] { --font-display: 'Tajawal', serif; --font-sans: 'Tajawal', sans-serif; }
+  html[lang='ar'] * { letter-spacing: 0 !important; }
+  body { min-width: 320px; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, [role='button'], summary, label:has(input[type='checkbox']), label:has(input[type='radio']) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  ::selection { background: var(--color-gold); color: var(--color-navy); }
+  summary::-webkit-details-marker { display: none; }
+}
+
+@utility input {
+  width: 100%; min-height: 2.75rem; padding: .55rem .8rem; background: #fff; border: 1px solid #c9bfae; border-radius: 2px; font-size: 1rem; line-height: 1.4; color: var(--color-ink);
+  &:hover { border-color: var(--color-gold); }
+  &:focus { outline: 2px solid var(--color-gold); outline-offset: -1px; }
+  &:disabled { background: #f3efe6; color: var(--color-mute); }
+  &[aria-invalid='true'] { border-color: var(--color-danger); }
+  @media (min-width: 48rem) { font-size: .9375rem; }
+}
+@utility wrap { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: 1.25rem; @media (min-width: 48rem) { padding-inline: 2.5rem; } }
+@utility tnum { font-variant-numeric: tabular-nums; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fade { from { opacity: 0; } }
+@utility anim-rise { animation: rise .35s cubic-bezier(.2, .7, .2, 1) both; }
+@utility anim-fade { animation: fade .2s ease-out both; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

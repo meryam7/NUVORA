@@ -1,0 +1,23 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: nuvora
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/live
+    envVars:
+      - key: DATABASE_URL        # Neon connection string
+        sync: false
+      - key: ADMIN_EMAIL         # first administrator, created once
+        sync: false
+      - key: ADMIN_PASSWORD      # at least 12 characters
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "true"
+      - key: CLIENT_IP_HEADER
+        value: CF-Connecting-IP
+      - key: EMAIL_ENABLED
+        value: "false"
