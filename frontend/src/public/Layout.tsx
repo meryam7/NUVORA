@@ -42,7 +42,7 @@ export default function PublicLayout() {
           <LangPicker className="hidden sm:block" />
           <Link to={account} aria-label={t('Account')} className="grid size-11 place-items-center"><UserRound size={20} /></Link>
           <Link to="/cart" aria-label={t('Your selection ({n})', { n: cart.items.length })} className="relative grid size-11 place-items-center"><ShoppingBag size={20} />{cart.items.length > 0 && <span className="tnum absolute end-0.5 top-0.5 grid size-5 place-items-center rounded-full bg-gold text-xs font-semibold text-navy">{cart.items.length}</span>}</Link>
-          <LinkButton to="/book" variant={over ? 'gold' : 'primary'} size="sm" className="ms-1 hidden sm:inline-flex">{t('Book')}</LinkButton>
+          <LinkButton to="/book" variant={over ? 'gold' : 'primary'} size="sm" className="ms-1 max-sm:hidden">{t('Book')}</LinkButton>
           <IconButton label={t('Menu')} aria-expanded={open} className="size-11 text-current lg:hidden" onClick={() => setOpen(!open)}>{open ? <X size={22} /> : <Menu size={22} />}</IconButton>
         </div>
       </div>
