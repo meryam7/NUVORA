@@ -17,7 +17,8 @@ COOKIE_SECURE = flag("COOKIE_SECURE", "true" if APP_URL.startswith("https") else
 TRUST_PROXY = flag("TRUST_PROXY")
 # Header in which the host's own edge puts the visitor's address. Only set it when that edge always overwrites it.
 CLIENT_IP_HEADER = os.getenv("CLIENT_IP_HEADER", "")
-RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()   # used instead of Resend when set
 EMAIL_ENABLED = flag("EMAIL_ENABLED")
 EMAIL_FROM = os.getenv("EMAIL_FROM", "NUVORA <onboarding@resend.dev>")
 MAX_UPLOAD = 8 * 1024 * 1024

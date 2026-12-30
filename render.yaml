@@ -19,5 +19,3 @@ services:
         value: "true"
       - key: CLIENT_IP_HEADER
         value: CF-Connecting-IP
-      - key: EMAIL_ENABLED
-        value: "false"

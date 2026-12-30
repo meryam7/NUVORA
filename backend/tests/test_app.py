@@ -92,6 +92,19 @@ def test_neon_pooler_address_and_visitor_ip(monkeypatch):
     a.add_url_rule("/api/ip", view_func=lambda: __import__("flask").request.remote_addr)
     assert a.test_client().get("/api/ip", headers={"CF-Connecting-IP": "203.0.113.9"}).text == "203.0.113.9"
 
+def test_email_provider(monkeypatch):
+    from app import config, mailer
+    sent = []
+    monkeypatch.setattr(mailer.requests, "post", lambda url, **k: sent.append((url, k)))
+    monkeypatch.setattr(config, "EMAIL_FROM", "NUVORA <hotel@test.example>")
+    monkeypatch.setattr(config, "RESEND_API_KEY", "r"); mailer._post("a@b.example", "S", "<p>h</p>", "t")
+    monkeypatch.setattr(config, "BREVO_API_KEY", "b"); mailer._post("a@b.example", "S", "<p>h</p>", "t")
+    assert "resend" in sent[0][0] and sent[0][1]["json"]["from"] == "NUVORA <hotel@test.example>"
+    assert "brevo" in sent[1][0] and sent[1][1]["headers"] == {"api-key": "b"}
+    assert sent[1][1]["json"]["sender"] == {"name": "NUVORA", "email": "hotel@test.example"} and sent[1][1]["json"]["to"] == [{"email": "a@b.example"}]
+    assert not mailer.live()
+    monkeypatch.setattr(config, "EMAIL_ENABLED", True); assert mailer.live()
+
 def test_permission_grant_and_suspension(app, admin):
     r = admin.post("/api/staff/admin/users", {"full_name": "New Manager", "email": "m2@nuvora.example", "permissions": ["reservations.manage"]}, 201)
     token = r["link"].split("token=")[1]

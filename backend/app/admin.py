@@ -120,7 +120,7 @@ SETTINGS = {
 @admin_only
 def get_settings():
     return jsonify({k: db.setting(k, {}) for k in (*SETTINGS, "content")} | {"demo_mode": db.setting("demo_mode", False), "integrations": {
-        "email": mailer.live(), "email_key": bool(config.RESEND_API_KEY), "email_from": config.EMAIL_FROM, 
+        "email": mailer.live(), "email_key": bool(config.BREVO_API_KEY or config.RESEND_API_KEY), "email_from": config.EMAIL_FROM, 
         "hosted_database": not any(h in config.DATABASE_URL for h in ("@localhost", "@127.0.0.1")), "card_gateway": False}})
 
 @bp.put("/settings/<key>")

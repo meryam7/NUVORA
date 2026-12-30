@@ -1,12 +1,13 @@
-"""Transactional email through Resend. Every message is recorded in email_log with its real outcome."""
+"""Transactional email through Brevo (sends from a single confirmed address) or Resend (needs a verified domain). Every message is recorded in email_log with its real outcome."""
 import logging
 import threading
+from email.utils import parseaddr
 from html import escape
 import requests
 from . import config, db
 
 def live():
-    return bool(config.EMAIL_ENABLED and config.RESEND_API_KEY)
+    return bool(config.EMAIL_ENABLED and (config.BREVO_API_KEY or config.RESEND_API_KEY))
 
 def _html(greeting, paragraphs, cta):
     ps = "".join(f'<p style="margin:0 0 16px;line-height:1.6">{escape(p)}</p>' for p in paragraphs)
@@ -20,11 +21,18 @@ def _html(greeting, paragraphs, cta):
 def _record(to, subject, status, detail=None):
     db.standalone("insert into email_log(recipient, subject, status, detail) values (%s,%s,%s,%s)", [to, subject, status, detail])
 
+def _post(to, subject, html, text):
+    if config.BREVO_API_KEY:
+        name, address = parseaddr(config.EMAIL_FROM)
+        return requests.post("https://api.brevo.com/v3/smtp/email", timeout=15, headers={"api-key": config.BREVO_API_KEY},
+                             json={"sender": {"name": name or "NUVORA", "email": address}, "to": [{"email": to}],
+                                   "subject": subject, "htmlContent": html, "textContent": text})
+    return requests.post("https://api.resend.com/emails", timeout=15, headers={"Authorization": f"Bearer {config.RESEND_API_KEY}"},
+                         json={"from": config.EMAIL_FROM, "to": [to], "subject": subject, "html": html, "text": text})
+
 def _deliver(to, subject, html, text):
     try:
-        r = requests.post("https://api.resend.com/emails", timeout=15,
-                          headers={"Authorization": f"Bearer {config.RESEND_API_KEY}"},
-                          json={"from": config.EMAIL_FROM, "to": [to], "subject": subject, "html": html, "text": text})
+        r = _post(to, subject, html, text)
         ok, detail = r.ok, None if r.ok else r.text[:500]
     except requests.RequestException as e:
         ok, detail = False, type(e).__name__

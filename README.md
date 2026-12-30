@@ -63,10 +63,14 @@ Good to know:
 - On your own domain, set `APP_URL` to its address in Render.
 - Never put real keys or passwords in this repository. Keep them in Render's environment settings.
 
-## Turn on email (Resend)
+## Turn on email
 
-1. Verify your sending domain at https://resend.com/domains.
-2. In Render's environment settings, add `RESEND_API_KEY` and `EMAIL_FROM` (an address on that domain), and set `EMAIL_ENABLED` to `true`.
+Set these in Render's environment settings, then redeploy:
+
+- **Without a domain (Brevo):** at https://app.brevo.com, add and confirm your address as a sender and create an API key. Set `BREVO_API_KEY`, `EMAIL_FROM` (for example `NUVORA <your.address@example.com>`) and `EMAIL_ENABLED=true`.
+- **With your own domain (Resend):** verify it at https://resend.com/domains. Set `RESEND_API_KEY`, `EMAIL_FROM` (an address on that domain) and `EMAIL_ENABLED=true`.
+
+Brevo is used when both keys are set. Settings in the admin area shows whether recent emails were sent or failed.
 
 While email is off, nothing is sent. Guests follow their booking on the website, and each message is recorded in the `email_log` table.
 

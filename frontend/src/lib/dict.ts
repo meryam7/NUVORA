@@ -246,7 +246,6 @@ Edit or propose changes|Modifier ou proposer des changements|تعديل أو ا�
 Edit or remove the selection below to continue.|Modifiez ou retirez la sélection ci-dessous pour continuer.|عدّل الاختيار أدناه أو أزله للمتابعة.
 Electricity and water|Électricité et eau|الكهرباء والماء
 Email|E-mail|البريد الإلكتروني
-Email (Resend)|E-mail (Resend)|البريد (Resend)
 Email sending is off, so pass this link on yourself. It works once and expires.|L'envoi d'e-mails est désactivé : transmettez ce lien vous-même. Il ne sert qu'une fois et expire.|إرسال البريد متوقف، لذا أرسل هذا الرابط بنفسك. يعمل مرة واحدة وله مدة محددة.
 Email used for the booking|E-mail utilisé pour la réservation|البريد المستخدم في الحجز
 Emails are being sent.|Les e-mails sont envoyés.|يتم إرسال الرسائل.
@@ -347,7 +346,7 @@ Job title|Fonction|المسمى الوظيفي
 Justified|Justifiées|مبرر
 Keep all your stays in one place. You can also book without an account.|Retrouvez tous vos séjours au même endroit. Vous pouvez aussi réserver sans compte.|احتفظ بكل إقاماتك في مكان واحد. يمكنك أيضاً الحجز بدون حساب.
 Keep as is|Ne rien changer|إبقاء كما هو
-Key found. Verify your domain in Resend, then set EMAIL_FROM and EMAIL_ENABLED=true.|Clé trouvée. Vérifiez votre domaine dans Resend, puis renseignez EMAIL_FROM et EMAIL_ENABLED=true.|تم العثور على المفتاح. وثّق نطاقك في Resend ثم اضبط EMAIL_FROM و EMAIL_ENABLED=true.
+Key found. Set EMAIL_FROM to your confirmed address and EMAIL_ENABLED=true.|Clé trouvée. Renseignez EMAIL_FROM avec votre adresse confirmée et EMAIL_ENABLED=true.|تم العثور على المفتاح. اضبط EMAIL_FROM على عنوانك المؤكد و EMAIL_ENABLED=true.
 Kitchen|Cuisine|المطبخ
 Language|Langue|اللغة
 Last day|Dernier jour|آخر يوم
@@ -634,7 +633,7 @@ Send to guest for approval|Envoyer au client pour accord|إرسال للضيف �
 Sent|Envoyé|أُرسل
 Service|Service|الخدمة
 Services|Services|الخدمات
-Set RESEND_API_KEY.|Renseignez RESEND_API_KEY.|اضبط RESEND_API_KEY.
+Set BREVO_API_KEY or RESEND_API_KEY.|Renseignez BREVO_API_KEY ou RESEND_API_KEY.|اضبط BREVO_API_KEY أو RESEND_API_KEY.
 Settings|Paramètres|الإعدادات
 Share this link|Partagez ce lien|شارك هذا الرابط
 Short code|Code court|رمز مختصر

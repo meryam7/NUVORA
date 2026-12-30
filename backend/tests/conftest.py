@@ -5,7 +5,7 @@ from pathlib import Path
 # Tests wipe their database, so they only ever touch one whose name ends in _test.
 URL = os.environ["DATABASE_URL"] = os.getenv("TEST_DATABASE_URL", "postgresql://postgres:postgres@localhost:54329/nuvora_test")
 assert URL.split("?")[0].endswith("_test"), "Refusing to run tests on a database not named *_test"
-os.environ.update(EMAIL_ENABLED="false", SECRET_KEY="test")
+os.environ.update(EMAIL_ENABLED="false", BREVO_API_KEY="", SECRET_KEY="test")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pytest
