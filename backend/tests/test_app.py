@@ -52,19 +52,19 @@ def test_price_is_recomputed_on_server(anon, site):
     assert submit(anon, [item(site)], 409, expected_total=1)["price_changed"]
 
 # ---------- access ----------
-def test_roles_are_isolated(anon, client, manager, admin):
+def test_roles_are_isolated(anon, manager, admin):
     staff = ["/api/staff/reservations", "/api/staff/overview", "/api/staff/crud/employees", "/api/staff/hr/day", "/api/staff/reviews"]
     money = ["/api/staff/finance/summary", "/api/staff/finance/payments", "/api/staff/crud/expenses", "/api/staff/reports/profit", "/api/staff/reports/revenue"]
     top = ["/api/staff/admin/users", "/api/staff/admin/audit", "/api/staff/admin/settings", "/api/staff/admin/clients", "/api/staff/finance/dashboard"]
     for u in staff + money + top:
-        anon.get(u, 401); client.get(u, 403); admin.get(u)
+        anon.get(u, 401); admin.get(u)
     for u in money + top + ["/api/staff/crud/rooms", "/api/staff/reviews"]:
         manager.get(u, 403)
     for u in staff[:4]: manager.get(u)
 
 def test_login_portals_and_csrf(anon):
     body = {"email": "admin@nuvora.example", "password": "Nuvora-Admin-2026"}
-    for p in ("client", "manager"): anon.post("/api/auth/login", {**body, "portal": p}, 401)
+    anon.post("/api/auth/login", {**body, "portal": "manager"}, 401); anon.post("/api/auth/login", {**body, "portal": "client"}, 422)
     assert anon.c.post("/api/auth/login", json={**body, "portal": "admin"}).status_code == 403   # header missing
     for _ in range(8): anon.post("/api/auth/login", {**body, "password": "x", "portal": "admin"}, 401)
     anon.post("/api/auth/login", {**body, "portal": "admin"}, 429)
@@ -125,10 +125,20 @@ def test_booking_access_needs_proof(app, anon, site):
     t = anon.post("/api/public/track", {"email": CONTACT["email"], "reference": ref.lower()})
     assert anon.get(f"/api/client/reservations/{ref}", **tok(t))["status"] == "pending"
     r2 = submit(anon, [item(site, a=FAR + 14)]); anon.get(f"/api/client/reservations/{r2['reference']}", 404, **tok(t))
-    c = Client(app)   # registering with the same email must not reveal earlier guest bookings
-    c.post("/api/auth/register", {"full_name": "X", "email": CONTACT["email"], "password": "password-1"})
-    assert c.get("/api/client/reservations")["rows"] == []; c.get(f"/api/client/reservations/{ref}", 404)
-    c.post("/api/client/claim", {"email": CONTACT["email"], "reference": ref}); assert len(c.get("/api/client/reservations")["rows"]) == 1
+
+def test_there_are_no_guest_accounts(app, anon, admin):
+    from werkzeug.security import generate_password_hash
+    from app import auth, db
+    anon.post("/api/auth/register", {"full_name": "X", "email": "x@test.example", "password": "password-1"}, 405)
+    anon.get("/api/client/reservations", 404); anon.post("/api/client/claim", {}, 405)
+    assert all(u["role"] != "client" for u in admin.get("/api/staff/admin/users?role=client,manager,admin")["rows"])
+    # an account left from before can neither keep a session nor block a manager with the same email
+    with app.app_context():
+        u = db.insert("users", {"email": "old@test.example", "full_name": "Old", "role": "client", "password_hash": generate_password_hash("password-1")})
+        db.run("insert into sessions(token_hash, user_id, expires_at) values (%s, %s, now() + interval '1 day')", [auth.sha("tok"), u["id"]]); db.finish(True)
+    anon.c.set_cookie(auth.COOKIE, "tok"); assert anon.get("/api/auth/me")["user"] is None
+    admin.post(f"/api/staff/admin/users/{u['id']}/reset", {}, 404)
+    admin.post("/api/staff/admin/users", {"full_name": "New", "email": "old@test.example", "permissions": []}, 201)
 
 # ---------- workflow ----------
 def test_double_booking_is_impossible(app, site, manager):
@@ -240,7 +250,7 @@ def test_promo_limit(anon, site):
     submit(anon, it, **code); assert "already used" in submit(anon, it, 422, **code)["error"]
 
 # ---------- HR ----------
-def test_absence_documents_and_stats(app, manager, admin, anon, client):
+def test_absence_documents_and_stats(app, manager, admin, anon):
     emp = manager.post("/api/staff/crud/employees", {"code": "T-1", "full_name": "Test Person", "position": "Porter", "department": "reception"}, 201)["id"]
     monday = T - timedelta(days=T.weekday() + 7); iso = lambda n: (monday + timedelta(days=n)).isoformat()
     manager.put("/api/staff/hr/day", {"day": iso(3), "rows": [{"employee_id": emp, "status": "present", "check_in": "08:40", "check_out": "16:00", "late": True}]})
@@ -255,7 +265,7 @@ def test_absence_documents_and_stats(app, manager, admin, anon, client):
     up(b"<html><script>", "certificate.pdf", 415)
     doc = up(img.getvalue(), "certificate.png", 201)
     f = f"/api/files/{doc['file_id']}"
-    assert manager.get(f).data == img.getvalue(); anon.get(f, 404); client.get(f, 404)
+    assert manager.get(f).data == img.getvalue(); anon.get(f, 404)
     assert any(x["action"] == "view_document" for x in admin.get("/api/staff/admin/audit?entity=employee_document")["rows"])
     manager.post(f"/api/staff/hr/absences/{a['id']}/decision", {"approval": "approved", "justified": True})
     s = stat(); assert (s["absent"], s["justified"], s["unjustified"], s["late"], s["working_days"], s["rate"]) == (3, 2, 1, 1, 4, 25)
@@ -278,11 +288,11 @@ def test_all_crud(admin, site):
     admin.post("/api/staff/crud/promotions", {"kind": "popup", "title": "x", "cta_url": "javascript:alert(1)"}, 422); admin.post("/api/staff/crud/promotions", {"kind": "popup", "title": "x", "cta_url": "//evil"}, 422)
     log = admin.get("/api/staff/admin/audit?entity=room_categories&action=update")["rows"][0]; assert (log["before"], log["after"]) == ({"base_price": 100}, {"base_price": 110})
 
-def test_promotion_audience_and_dates(anon, client, admin):
+def test_promotion_dates(anon, admin):
     ids = lambda c: {p["title"] for p in c.get("/api/public/site")["promotions"]}
     base = {"kind": "banner", "active": True, "cta_url": "/book"}
-    made = [admin.post("/api/staff/crud/promotions", {**base, **p}, 201)["id"] for p in ({"title": "ret", "audience": "returning"}, {"title": "vis", "audience": "visitors"}, {"title": "old", "ends_on": D(-1)}, {"title": "soon", "starts_on": D(1)})]
-    assert "vis" in ids(anon) and "ret" not in ids(anon); assert "ret" in ids(client) and "vis" not in ids(client); assert not {"old", "soon"} & ids(anon)
+    made = [admin.post("/api/staff/crud/promotions", {**base, **p}, 201)["id"] for p in ({"title": "vis"}, {"title": "old", "ends_on": D(-1)}, {"title": "soon", "starts_on": D(1)})]
+    assert "vis" in ids(anon); assert not {"old", "soon"} & ids(anon)
     for i in made: admin.delete(f"/api/staff/crud/promotions/{i}")
 
 def test_reports_export(admin):
@@ -300,10 +310,10 @@ def test_settings_and_inventory(admin, manager, anon):
     it = manager.get("/api/staff/crud/inventory")["rows"][0]; u = f"/api/staff/inventory/{it['id']}/movement"
     manager.post(u, {"delta": -99999}, 422); assert manager.post(u, {"delta": 2})["quantity"] == it["quantity"] + 2
 
-def test_notifications_and_lists(manager, client, admin):
+def test_notifications_and_lists(manager, anon, admin):
     n = manager.get("/api/notifications"); assert n["unread"] > 0
     manager.post("/api/notifications/read"); assert manager.get("/api/notifications")["unread"] == 0
-    client.get("/api/notifications"); manager.get("/api/staff/calendar"); admin.get("/api/staff/admin/clients?q=Claire"); manager.get("/api/staff/hr/stats"); manager.get("/api/staff/hr/history?late=1&department=kitchen"); manager.get("/api/staff/options")
+    anon.get("/api/notifications", 401); manager.get("/api/staff/calendar"); admin.get("/api/staff/admin/clients?q=Claire"); manager.get("/api/staff/hr/stats"); manager.get("/api/staff/hr/history?late=1&department=kitchen"); manager.get("/api/staff/options")
     manager.get("/api/staff/reservations?status=confirmed,pending&payment_status=paid&sort=arrival&page=1"); manager.get("/api/staff/hr/absences?approval=pending"); admin.get("/api/staff/admin/emails")
 
 def test_rls_blocks_supabase_public_api(app):

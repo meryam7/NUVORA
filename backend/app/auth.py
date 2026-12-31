@@ -55,7 +55,7 @@ def load_user():
                          coalesce(u.permissions, r.permissions) as permissions
                   from sessions s join users u on u.id = s.user_id join roles r on r.key = u.role
                   where s.token_hash = %s and s.expires_at > now()""", [sha(token)])
-    if u and u["status"] == "active":
+    if u and u["status"] == "active" and u["role"] != "client":
         g.user = u
 
 def can(perm, user=None):
@@ -88,14 +88,6 @@ def admin_only(fn):
         return fn(*a, **k)
     return inner
 
-def client_only(fn):
-    @wraps(fn)
-    def inner(*a, **k):
-        if not g.user or g.user["role"] != "client":
-            raise ApiError("Please sign in to your guest account.", 401)
-        return fn(*a, **k)
-    return inner
-
 def public_user(u):
     if not u:
         return None
@@ -125,7 +117,7 @@ def login():
     hit = rate_limit("login", 10, 300)
     d = clean(body(), {"email": {"type": "email", "required": True},
                        "password": {"type": "password", "required": True},
-                       "portal": {"type": "enum", "options": ["client", "manager", "admin"], "required": True}})
+                       "portal": {"type": "enum", "options": ["manager", "admin"], "required": True}})
     u = db.one("select id, password_hash, role, status from users where lower(email) = %s", [d["email"]])
     ok = check_password_hash(u["password_hash"] if u else _DUMMY, d["password"])
     if not (u and ok and u["role"] == d["portal"]):
@@ -134,30 +126,10 @@ def login():
         raise ApiError("This account is suspended. Please contact the hotel.", 403)
     forgive(hit)
     resp = start_session(u["id"])
-    if u["role"] != "client":
-        audit("login", "session", u["id"], g.user["full_name"])
+    audit("login", "session", u["id"], g.user["full_name"])
     return resp
 
 PASSWORD = {"type": "password", "required": True, "min": 8, "max": 128}
-
-@bp.post("/register")
-def register():
-    rate_limit("register", 10, 3600)
-    d = clean(body(), {"full_name": {"type": "str", "required": True, "max": 120}, "email": {"type": "email", "required": True},
-                       "phone": {"type": "str", "max": 40}, "country": {"type": "str", "max": 80}, "password": PASSWORD,
-                       "locale": {"type": "enum", "options": ["en", "fr", "ar"], "default": "en"}})
-    if db.one("select 1 from users where lower(email) = %s", [d["email"]]):
-        raise ApiError("An account already exists for this email.", 409, {"email": "Already registered."})
-    u = db.insert("users", {"email": d["email"], "password_hash": generate_password_hash(d["password"]),
-                            "full_name": d["full_name"], "phone": d["phone"], "role": "client", "locale": d["locale"]})
-    # Earlier guest bookings with this email are NOT attached: the address is unverified.
-    # The customer adds them with their booking reference instead.
-    db.run("""insert into clients(user_id, full_name, email, phone, country) values (%s,%s,%s,%s,%s)
-              on conflict (lower(email)) do update set user_id = excluded.user_id""",
-           [u["id"], d["full_name"], d["email"], d["phone"], d["country"]])
-    resp = start_session(u["id"])
-    audit("register", "client", u["id"], d["full_name"])
-    return resp
 
 @bp.post("/logout")
 def logout():
@@ -199,7 +171,7 @@ def reset_link(user_id, hours=2):
 def forgot():
     rate_limit("forgot", 5, 900)
     d = clean(body(), {"email": {"type": "email", "required": True}})
-    u = db.one("select id, full_name, email from users where lower(email) = %s and status = 'active'", [d["email"]])
+    u = db.one("select id, full_name, email from users where lower(email) = %s and status = 'active' and role <> 'client'", [d["email"]])
     if u:
         mailer.send(u["email"], "Reset your NUVORA password", f"Hello {u['full_name']},",
                     ["Use the button below to choose a new password. The link works once and expires in 2 hours.",

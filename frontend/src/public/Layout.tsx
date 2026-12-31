@@ -1,7 +1,6 @@
-import { Menu, ShoppingBag, UserRound, X } from 'lucide-react'
+import { Menu, ShoppingBag, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { homeOf, useAuth } from '../lib/auth'
 import { useCart, useSite } from '../lib/booking'
 import { LANGS, m, useI18n, type Lang } from '../lib/i18n'
 import { cx, ErrorBox, IconButton, LinkButton, Loading } from '../ui/kit'
@@ -18,20 +17,18 @@ export const Logo = ({ to = '/' }: { to?: string }) => <Link to={to} aria-label=
 
 export default function PublicLayout() {
   const { t } = useI18n()
-  const { user } = useAuth()
   const cart = useCart()
   const loc = useLocation()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { data: site, error, refetch } = useSite()
   useEffect(() => { const f = () => setScrolled(scrollY > 40); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, [])
+  useEffect(() => setOpen(false), [loc.pathname, loc.hash])
   useEffect(() => {
-    setOpen(false)
     if (loc.hash) { const h = setTimeout(() => document.getElementById(loc.hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 80); return () => clearTimeout(h) }
     scrollTo(0, 0)
   }, [loc.pathname, loc.hash, !!site])
   const over = loc.pathname === '/' && !scrolled && !open
-  const account = user ? homeOf(user) : '/login'
   return <div className="flex min-h-dvh flex-col">
     <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-white focus:p-3">{t('Skip to content')}</a>
     <header className={cx('fixed inset-x-0 top-0 z-40 transition-colors duration-300', over ? 'text-ivory' : 'border-b border-line bg-ivory text-navy')}>
@@ -40,7 +37,6 @@ export default function PublicLayout() {
         <nav aria-label={t('Main')} className="hidden items-center gap-8 text-[.9375rem] lg:flex">{NAV.map(([l, to]) => <NavLink key={to} to={to} className="py-2 underline-offset-8 hover:underline">{t(l)}</NavLink>)}</nav>
         <div className="flex items-center gap-1 sm:gap-2">
           <LangPicker className="hidden sm:block" />
-          <Link to={account} aria-label={t('Account')} className="grid size-11 place-items-center"><UserRound size={20} /></Link>
           <Link to="/cart" aria-label={t('Your selection ({n})', { n: cart.items.length })} className="relative grid size-11 place-items-center"><ShoppingBag size={20} />{cart.items.length > 0 && <span className="tnum absolute end-0.5 top-0.5 grid size-5 place-items-center rounded-full bg-gold text-xs font-semibold text-navy">{cart.items.length}</span>}</Link>
           <LinkButton to="/book" variant={over ? 'gold' : 'primary'} size="sm" className="ms-1 max-sm:hidden">{t('Book')}</LinkButton>
           <IconButton label={t('Menu')} aria-expanded={open} className="size-11 text-current lg:hidden" onClick={() => setOpen(!open)}>{open ? <X size={22} /> : <Menu size={22} />}</IconButton>
@@ -63,9 +59,9 @@ function Footer({ site }: { site: any }) {
     <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
       <div><Logo /><p className="mt-4 max-w-xs text-ivory/75">{site.hotel.address}</p></div>
       <ul><li className="mb-2 font-display text-lg">{t('Stay')}</li><L to="/rooms">{t('Rooms')}</L><L to="/book">{t('Book your stay')}</L><L to="/#offers">{t('Offers')}</L></ul>
-      <ul><li className="mb-2 font-display text-lg">{t('Your booking')}</li><L to="/track">{t('Find a booking')}</L><L to="/login">{t('Guest account')}</L><L to="/#faq">{t('Questions')}</L></ul>
+      <ul><li className="mb-2 font-display text-lg">{t('Your booking')}</li><L to="/track">{t('Find a booking')}</L><L to="/#faq">{t('Questions')}</L></ul>
       <ul><li className="mb-2 font-display text-lg">{t('Contact')}</li><li><a dir="ltr" className="inline-block py-1 hover:underline" href={`tel:${site.hotel.phone?.replace(/\s/g, '')}`}>{site.hotel.phone}</a></li><li><a className="inline-block py-1 break-all hover:underline" href={`mailto:${site.hotel.email}`}>{site.hotel.email}</a></li></ul>
     </div>
-    <div className="wrap flex flex-wrap justify-between gap-3 border-t border-ivory/15 py-5 text-sm text-ivory/70"><span>© {site.today?.slice(0, 4)} {site.hotel.name}</span><Link to="/manager/login" className="hover:underline">{t('Staff')}</Link></div>
+    <div className="wrap flex flex-wrap justify-between gap-3 border-t border-ivory/15 py-5 text-sm text-ivory/70"><span>© {site.today?.slice(0, 4)} {site.hotel.name}</span><Link to="/login" className="hover:underline">{t('Staff')}</Link></div>
   </footer>
 }

@@ -9,10 +9,6 @@ bp = Blueprint("public", __name__, url_prefix="/api")
 
 @bp.get("/public/site")
 def site():
-    client = g.user and g.user["role"] == "client"
-    audiences = ["all", "clients" if client else "visitors"]
-    if client and db.one("select 1 from reservations where user_id = %s and status = 'completed'", [g.user["id"]]):
-        audiences.append("returning")
     t = db.today()
     return jsonify(
         hotel=db.setting("hotel", {}), content=db.setting("content", {}), rules=db.setting("booking_rules", {}), cancellation=db.setting("cancellation_policy", {}), today=t,
@@ -22,8 +18,7 @@ def site():
         services=db.q("""select id, name, description, icon, price, unit, max_quantity, min_notice_days, available_from, available_to, i18n from services
                          where active and (available_to is null or available_to >= %s) order by sort, name""", [t]),
         promotions=db.q("""select p.id, p.kind, p.template, p.title, p.description, p.image, p.discount_percent, p.cta_label, p.cta_url, p.placement, p.starts_on, p.ends_on, p.i18n, c.code promo_code
-            from promotions p left join promo_codes c on c.id = p.promo_code_id and c.active where p.active and (p.starts_on is null or p.starts_on <= %s) and (p.ends_on is null or p.ends_on >= %s)
-            and p.audience = any(%s) order by p.created_at desc""", [t, t, audiences]),
+            from promotions p left join promo_codes c on c.id = p.promo_code_id and c.active where p.active and (p.starts_on is null or p.starts_on <= %s) and (p.ends_on is null or p.ends_on >= %s) order by p.created_at desc""", [t, t]),
         reviews=db.q("""select v.author_name, v.rating, v.title, v.body, v.created_at from reviews v where v.status = 'approved' order by v.created_at desc limit 9"""),
         rating=db.one("select round(avg(rating), 1) average, count(*)::int n from reviews where status = 'approved'"))
 
@@ -62,16 +57,13 @@ def daily_checks():
 
 def mine():
     """SQL filter for notifications this user may see."""
-    if g.user["role"] == "client":
-        return "n.user_id = %s and %s::text[] is not null", [g.user["id"], []]
     return "(n.user_id = %s or n.permission = any(%s))", [g.user["id"], [p for p in PERMISSIONS if can(p)]]
 
 @bp.get("/notifications")
 def notifications():
     if not g.user:
         raise ApiError("Please sign in.", 401)
-    if g.user["role"] != "client":
-        daily_checks()
+    daily_checks()
     w, p = mine()
     base = f"from notifications n left join notification_reads x on x.notification_id = n.id and x.user_id = %s where {w} and n.created_at > now() - interval '60 days'"
     size = min(100, request.args.get("size", 30, int))

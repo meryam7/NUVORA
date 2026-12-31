@@ -19,10 +19,8 @@ Active|Actif|نشط
 Activity|Activité|النشاط
 Activity log|Journal d'activité|سجل النشاط
 Add|Ajouter|إضافة
-Add a booking by reference|Ajouter une réservation par référence|إضافة حجز بالمرجع
 Add a document|Ajouter un document|إضافة مستند
 Add another room|Ajouter une autre chambre|إضافة غرفة أخرى
-Add booking|Ajouter la réservation|إضافة الحجز
 Add category|Ajouter une catégorie|إضافة فئة
 Add employee|Ajouter un employé|إضافة موظف
 Add image|Ajouter une image|إضافة صورة
@@ -53,7 +51,6 @@ All categories|Toutes les catégories|كل الفئات
 All decisions|Toutes les décisions|كل القرارات
 All departments|Tous les services|كل الأقسام
 All employees|Tous les employés|كل الموظفين
-All my bookings|Toutes mes réservations|كل حجوزاتي
 All payments|Tous les paiements|كل المدفوعات
 All records|Tous les éléments|كل السجلات
 All roles|Tous les rôles|كل الأدوار
@@ -83,7 +80,6 @@ Attach PDF or image|Joindre un PDF ou une image|إرفاق PDF أو صورة
 Attendance|Présence|الحضور
 Attendance & presence|Présence du personnel|الحضور والدوام
 Attendance saved.|Présences enregistrées.|تم حفظ الحضور.
-Audience|Public visé|الجمهور
 Automatic|Automatique|تلقائي
 Availability is checked again. The guest sees the result on their booking page.|La disponibilité est revérifiée. Le client voit le résultat sur sa page de réservation.|يُعاد التحقق من التوفر، ويرى الضيف النتيجة في صفحة حجزه.
 Available|Disponible|متاح
@@ -105,7 +101,6 @@ Book your stay|Réservez votre séjour|احجز إقامتك
 Bookable days in advance|Jours réservables à l'avance|أيام الحجز المسبق المسموحة
 Booked value|Valeur réservée|قيمة الحجوزات
 Booked value by category this year|Valeur réservée par catégorie cette année|قيمة الحجوزات حسب الفئة هذا العام
-Booked without an account? Add it with your reference.|Réservé sans compte ? Ajoutez la réservation avec sa référence.|حجزت بدون حساب؟ أضف الحجز بمرجعه.
 Booking reference|Référence de réservation|مرجع الحجز
 Booking rules|Règles de réservation|قواعد الحجز
 Booking summary|Récapitulatif|ملخص الحجز
@@ -188,9 +183,7 @@ Copy link|Copier le lien|نسخ الرابط
 Correction|Correction|تصحيح
 Count this absence as justified|Compter cette absence comme justifiée|احتساب هذا الغياب مبرراً
 Country|Pays|البلد
-Create account|Créer le compte|إنشاء الحساب
 Create accounts, choose what each manager can do, and suspend access when needed.|Créez des comptes, définissez les droits de chacun et suspendez l'accès si besoin.|أنشئ الحسابات وحدد صلاحيات كل مدير وعلّق الوصول عند الحاجة.
-Create an account|Créer un compte|إنشاء حساب
 Crossed-out rooms are taken on these dates.|Les chambres barrées sont prises à ces dates.|الغرف المشطوبة محجوزة في هذه التواريخ.
 Currency code|Code devise|رمز العملة
 Current booking|Réservation actuelle|الحجز الحالي
@@ -247,7 +240,6 @@ Edit or remove the selection below to continue.|Modifiez ou retirez la sélectio
 Electricity and water|Électricité et eau|الكهرباء والماء
 Email|E-mail|البريد الإلكتروني
 Email sending is off, so pass this link on yourself. It works once and expires.|L'envoi d'e-mails est désactivé : transmettez ce lien vous-même. Il ne sert qu'une fois et expire.|إرسال البريد متوقف، لذا أرسل هذا الرابط بنفسك. يعمل مرة واحدة وله مدة محددة.
-Email used for the booking|E-mail utilisé pour la réservation|البريد المستخدم في الحجز
 Emails are being sent.|Les e-mails sont envoyés.|يتم إرسال الرسائل.
 Employee|Employé|الموظف
 Employee ID|Matricule|رقم الموظف
@@ -305,13 +297,11 @@ Fully booked on these dates|Complet à ces dates|محجوزة بالكامل ف�
 Gross revenue|Revenu brut|إجمالي الإيرادات
 Group by|Regrouper par|تجميع حسب
 Guest|Client|الضيف
-Guest account|Compte client|حساب الضيف
 Guest amenities|Produits d'accueil|مستلزمات الضيوف
 Guest checked in.|Arrivée enregistrée.|تم تسجيل وصول الضيف.
 Guest checked out. The stay is complete.|Départ enregistré. Le séjour est terminé.|تم تسجيل المغادرة واكتملت الإقامة.
 Guest request|Demande du client|طلب الضيف
 Guests|Personnes|الضيوف
-Guests who stayed before|Clients déjà venus|ضيوف أقاموا سابقاً
 Gym|Salle de sport|الصالة الرياضية
 High season|Haute saison|موسم الذروة
 Higher wins|La plus élevée l'emporte|الأعلى يُطبَّق
@@ -324,7 +314,6 @@ Hotel|Hôtel|الفندق
 Hotel change|Modification de l'hôtel|تعديل من الفندق
 Hotel operations|Gestion de l'hôtel|عمليات الفندق
 Housekeeping|Entretien des chambres|التدبير الفندقي
-I already have an account|J'ai déjà un compte|لدي حساب بالفعل
 Icon|Icône|الأيقونة
 If an account exists for this email, a reset link is on its way.|Si un compte existe pour cet e-mail, un lien de réinitialisation arrive.|إن وُجد حساب بهذا البريد فسيصل رابط إعادة التعيين.
 Image|Image|الصورة
@@ -344,7 +333,6 @@ It will be removed from your booking.|Elle sera retirée de votre réservation.|
 Item|Article|الصنف
 Job title|Fonction|المسمى الوظيفي
 Justified|Justifiées|مبرر
-Keep all your stays in one place. You can also book without an account.|Retrouvez tous vos séjours au même endroit. Vous pouvez aussi réserver sans compte.|احتفظ بكل إقاماتك في مكان واحد. يمكنك أيضاً الحجز بدون حساب.
 Keep as is|Ne rien changer|إبقاء كما هو
 Key found. Set EMAIL_FROM to your confirmed address and EMAIL_ENABLED=true.|Clé trouvée. Renseignez EMAIL_FROM avec votre adresse confirmée et EMAIL_ENABLED=true.|تم العثور على المفتاح. اضبط EMAIL_FROM على عنوانك المؤكد و EMAIL_ENABLED=true.
 Kitchen|Cuisine|المطبخ
@@ -403,7 +391,6 @@ Monthly report|Rapport mensuel|التقرير الشهري
 Moved to review.|Passée en examen.|نُقل إلى المراجعة.
 Movement|Mouvement|الحركة
 My booking|Ma réservation|حجزي
-My bookings|Mes réservations|حجوزاتي
 Name|Nom|الاسم
 Needs your answer|Attend votre réponse|بانتظار ردك
 Negative lowers the price|Une valeur négative baisse le prix|القيمة السالبة تخفض السعر
@@ -422,7 +409,6 @@ Next review|Avis suivant|التقييم التالي
 Nights of the week|Nuits de la semaine|ليالي الأسبوع
 No|Non|لا
 No absences found|Aucune absence trouvée|لا توجد غيابات
-No account|Sans compte|بدون حساب
 No arrivals in the next 7 days.|Aucune arrivée dans les 7 prochains jours.|لا وصول خلال الأيام السبعة القادمة.
 No bookings yet|Aucune réservation pour l'instant|لا توجد حجوزات بعد
 No connection. Check your network and try again.|Pas de connexion. Vérifiez votre réseau et réessayez.|لا يوجد اتصال. تحقق من الشبكة وحاول مجدداً.
@@ -439,7 +425,6 @@ No requests are waiting.|Aucune demande en attente.|لا طلبات في الا�
 No reservations match|Aucune réservation ne correspond|لا حجوزات مطابقة
 No reviews here|Aucun avis ici|لا تقييمات هنا
 No room yet|Sans chambre|دون غرفة بعد
-No updates yet.|Rien de nouveau.|لا تحديثات بعد.
 None|Aucun|بدون
 None selected means every night|Aucune sélection signifie toutes les nuits|عدم الاختيار يعني كل الليالي
 Not enough rooms left on these dates.|Plus assez de chambres à ces dates.|لا تتوفر غرف كافية في هذه التواريخ.
@@ -514,7 +499,6 @@ Popups and banners|Popups et bannières|النوافذ والأشرطة الإع
 Position|Poste|الوظيفة
 Present|Présent|حاضر
 Preview|Aperçu|معاينة
-Previous bookings|Réservations passées|الحجوزات السابقة
 Previous changes|Modifications précédentes|التعديلات السابقة
 Previous page|Page précédente|الصفحة السابقة
 Previous review|Avis précédent|التقييم السابق
@@ -642,9 +626,7 @@ Show exactly what the guest first submitted|Voir la demande initiale du client|�
 Show on the homepage|Afficher sur l'accueil|العرض في الصفحة الرئيسية
 Showing the first {a} of {b}. Export to get all rows.|{a} premières lignes sur {b}. Exportez pour tout obtenir.|عرض أول {a} من {b}. صدّر للحصول على كل الصفوف.
 Sign in|Se connecter|تسجيل الدخول
-Sign in to follow your bookings, ask for changes and download invoices.|Connectez-vous pour suivre vos réservations, demander des modifications et télécharger vos factures.|سجّل الدخول لمتابعة حجوزاتك وطلب التعديلات وتنزيل الفواتير.
 Sign out|Se déconnecter|تسجيل الخروج
-Signed-in guests|Clients connectés|الضيوف المسجلون
 Since|Depuis|منذ
 Size in m²|Surface en m²|المساحة بالمتر المربع
 Skip to content|Aller au contenu|انتقل إلى المحتوى
@@ -727,7 +709,6 @@ Unpaid leave|Congé sans solde|إجازة بدون أجر
 Up to {n} guests|Jusqu'à {n} personnes|حتى {n} ضيوف
 Upcoming check-ins|Prochaines arrivées|الوصول القادم
 Upcoming check-outs|Prochains départs|المغادرات القادمة
-Upcoming stays|Séjours à venir|الإقامات القادمة
 Updates|Actualités|التحديثات
 Upload|Envoyer|رفع
 Use code|Utiliser|استخدم الرمز
@@ -737,7 +718,6 @@ Using a local database. Set DATABASE_URL to switch.|Base locale utilisée. Rense
 Valid until (optional)|Valable jusqu'au (facultatif)|صالح حتى (اختياري)
 Valid until {d}|Valable jusqu'au {d}|صالح حتى {d}
 Value|Valeur|القيمة
-Visitors without an account|Visiteurs sans compte|الزوار دون حساب
 Waiting for the guest to approve|En attente de l'accord du client|بانتظار موافقة الضيف
 We could not accept this request.|Nous n'avons pas pu accepter cette demande.|لم نتمكن من قبول هذا الطلب.
 We do our best, but cannot guarantee every request.|Nous faisons de notre mieux, sans pouvoir tout garantir.|نبذل جهدنا ولا يمكننا ضمان كل طلب.
@@ -746,14 +726,12 @@ We have your request. Our team will review it, and the answer will appear on thi
 We suggest a change to your booking. Please review it below.|Nous vous proposons une modification. Merci de l'examiner ci-dessous.|نقترح تعديلاً على حجزك. يرجى مراجعته أدناه.
 Website content|Contenu du site|محتوى الموقع
 Weekend|Week-end|نهاية الأسبوع
-Welcome back|Bon retour|مرحباً بعودتك
 What remains for the period|Ce qui reste sur la période|ما تبقى للفترة
 When|Quand|متى
 When several rules match a night, only the one with the highest priority applies.|Si plusieurs règles concernent une nuit, seule la plus prioritaire s'applique.|إذا انطبقت عدة قواعد على ليلة، تُطبَّق الأعلى أولوية فقط.
 Where it appears|Emplacement|مكان الظهور
 White hotel walls and palm trees reflected in the pool at dusk|Murs blancs et palmiers reflétés dans la piscine au crépuscule|جدران بيضاء ونخيل ينعكس في المسبح عند الغسق
 Who did what, and when. Open an entry to see the previous and new values.|Qui a fait quoi, et quand. Ouvrez une ligne pour voir les anciennes et nouvelles valeurs.|من فعل ماذا ومتى. افتح السجل لعرض القيم السابقة والجديدة.
-Who sees it|Qui la voit|من يراه
 Write to the hotel|Écrire à l'hôtel|راسل الفندق
 Yes|Oui|نعم
 You|Vous|أنت

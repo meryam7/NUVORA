@@ -24,10 +24,10 @@ def clients():
     a, where, params = request.args, [], []
     if a.get("q"):
         where.append("(c.full_name ilike %s or c.email ilike %s or c.phone ilike %s)"); params += [like(a["q"])] * 3
-    return jsonify(paged("""c.id, c.full_name, c.email, c.phone, c.country, c.created_at, c.user_id, u.status,
+    return jsonify(paged("""c.id, c.full_name, c.email, c.phone, c.country, c.created_at,
         (select count(*)::int from reservations r where r.client_id = c.id) bookings,
         (select coalesce(sum(r.total),0) from reservations r where r.client_id = c.id and r.status in ('confirmed','completed')) value""",
-        "clients c left join users u on u.id = c.user_id", where, params, "c.created_at desc, c.id"))
+        "clients c", where, params, "c.created_at desc, c.id"))
 
 FIELDS = {"full_name": {"type": "str", "required": True, "max": 120}, "phone": {"type": "str", "max": 40}, "job_title": {"type": "str", "max": 80},
           "permissions": {"type": "list", "default": []}}
@@ -48,6 +48,7 @@ def deliver_link(u, invite):
 def create_manager():
     d = clean(body(), FIELDS | {"email": {"type": "email", "required": True}})
     check_perms(d["permissions"])
+    db.run("delete from users where role = 'client' and lower(email) = %s", [d["email"]])   # a closed guest account must not block a manager
     if db.one("select 1 from users where lower(email) = %s", [d["email"]]):
         raise ApiError("An account already exists for this email.", 409, {"email": "Already in use."})
     title = d.pop("job_title")
@@ -57,7 +58,7 @@ def create_manager():
     return jsonify(id=u["id"], link=deliver_link(u, True)), 201
 
 def target(uid):
-    u = db.one("select * from users where id = %s for update", [uid]) if is_uuid(uid) else None
+    u = db.one("select * from users where id = %s and role <> 'client' for update", [uid]) if is_uuid(uid) else None
     if not u:
         raise ApiError("Account not found.", 404)
     return u

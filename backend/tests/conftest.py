@@ -46,8 +46,6 @@ def no_limits():
 @pytest.fixture
 def anon(app): return Client(app)
 @pytest.fixture
-def client(app): return Client(app).login("client")
-@pytest.fixture
 def manager(app): return Client(app).login("manager")
 @pytest.fixture
 def admin(app): return Client(app).login("admin")

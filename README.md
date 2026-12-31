@@ -35,7 +35,8 @@ npm run dev        # site on http://localhost:5173, API on port 5000
 |---|---|---|---|
 | Admin | `/admin/login` | admin@nuvora.example | Nuvora-Admin-2026 |
 | Manager | `/manager/login` | manager@nuvora.example | Nuvora-Manager-2026 |
-| Client | `/login` | client@nuvora.example | Nuvora-Client-2026 |
+
+Guests have no accounts. They enter their details when they book, then follow the booking with its reference and their email at `/track`.
 
 Promo codes: `WINTER20`, `WELCOME40`.
 

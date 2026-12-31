@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { api, ApiError, saveBookingToken } from '../lib/api'
-import { useAuth } from '../lib/auth'
 import { cleanStay, useCart, useQuote, type Site } from '../lib/booking'
 import { COUNTRIES } from '../lib/countries'
 import { m, useI18n } from '../lib/i18n'
@@ -43,12 +42,10 @@ export default function Cart() {
 
 export function Checkout() {
   const site = useOutletContext<Site>()
-  const { t, money, date, lang } = useI18n(), cart = useCart(), go = useNavigate(), qc = useQueryClient(), { user } = useAuth()
-  const client = user?.role === 'client' ? user : null
+  const { t, money, date, lang } = useI18n(), cart = useCart(), go = useNavigate(), qc = useQueryClient()
   const { data: q, error } = useQuote(cart.items, cart.promo)
   const [f, set] = useState({ full_name: '', email: '', phone: '', country: '', arrival_time: '', special_requests: '' })
   const [err, setErr] = useState<Record<string, string>>({}), [busy, setBusy] = useState(false), [done, setDone] = useState(false)
-  useEffect(() => { if (client) set(x => ({ ...x, full_name: x.full_name || client.full_name, email: x.email || client.email, phone: x.phone || client.phone || '' })) }, [client?.id])
   if (!cart.items.length && !done) return <Navigate to="/cart" replace />
   const send = async () => {
     setBusy(true); setErr({})

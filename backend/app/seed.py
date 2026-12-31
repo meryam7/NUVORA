@@ -93,7 +93,7 @@ def run(demo=True):
     # accounts
     users = {}
     if demo:
-        for key, email, name, role, pw in (("admin", "admin@nuvora.example", "Nadia Ferjani", "admin", "Nuvora-Admin-2026"), ("manager", "manager@nuvora.example", "Sami Belhadj", "manager", "Nuvora-Manager-2026"), ("client", "client@nuvora.example", "Claire Fontaine", "client", "Nuvora-Client-2026")):
+        for key, email, name, role, pw in (("admin", "admin@nuvora.example", "Nadia Ferjani", "admin", "Nuvora-Admin-2026"), ("manager", "manager@nuvora.example", "Sami Belhadj", "manager", "Nuvora-Manager-2026")):
             users[key] = db.insert("users", {"email": email, "full_name": name, "role": role, "password_hash": generate_password_hash(pw), "phone": "+216 20 000 000"})
         db.insert("managers", {"user_id": users["manager"]["id"], "job_title": "Hotel manager", "created_by": users["admin"]["id"]})
     # catalogue
@@ -124,7 +124,7 @@ def run(demo=True):
     # guests and bookings
     clients = []
     for i, (name, country) in enumerate(GUESTS):
-        clients.append({"id": str(uuid.uuid4()), "user_id": users["client"]["id"] if i == 0 else None, "full_name": name, "email": "client@nuvora.example" if i == 0 else f"guest{i:02d}@nuvora.example", "phone": f"+216 2{i:01d} {rng.randrange(100, 999)} {rng.randrange(100, 999)}"[:16], "country": country, "created_at": at(d(-rng.randrange(150, 200)))})
+        clients.append({"id": str(uuid.uuid4()), "full_name": name, "email": "client@nuvora.example" if i == 0 else f"guest{i:02d}@nuvora.example", "phone": f"+216 2{i:01d} {rng.randrange(100, 999)} {rng.randrange(100, 999)}"[:16], "country": country, "created_at": at(d(-rng.randrange(150, 200)))})
     ins("clients", clients)
     cache = {}
     def cached(sql, params=None):
@@ -162,7 +162,7 @@ def run(demo=True):
         paid = sum((a if k != "refund" else -a for k, a, _ in pays), money(0))
         ps = "refunded" if any(k == "refund" for k, *_ in pays) else "unpaid" if not paid else "paid" if paid >= q["total"] else "partial"
         ref = new_reference()
-        out["reservations"].append({k: to_plain(q[k]) if k == "tax_lines" else q[k] for k in TOTALS} | {"id": rid, "reference": ref, "client_id": c["id"], "user_id": c["user_id"], "status": status, "contact_name": c["full_name"], "contact_email": c["email"], "contact_phone": c["phone"], "contact_country": c["country"],
+        out["reservations"].append({k: to_plain(q[k]) if k == "tax_lines" else q[k] for k in TOTALS} | {"id": rid, "reference": ref, "client_id": c["id"], "status": status, "contact_name": c["full_name"], "contact_email": c["email"], "contact_phone": c["phone"], "contact_country": c["country"],
             "special_requests": rng.choice([None, None, None, "A quiet room if possible, please.", "We arrive late in the evening.", "One guest is vegetarian.", "Feather-free pillows, please."]), "arrival_time": rng.choice([None, "15:00", "18:30", "21:00"]), "payment_status": ps, "original_request": to_plain(q),
             "decision_reason": {"cancelled": "Change of travel plans", "rejected": "The hotel is full on these dates."}.get(status), "cancelled_by": "client" if status == "cancelled" else None, "cancellation_fee": money(0) if status == "cancelled" else None,
             "checked_in_at": at(start, 15) if status == "completed" or inhouse else None, "checked_out_at": at(end, 11) if status == "completed" else None, "is_demo": True, "created_at": created, "updated_at": created})

@@ -1,8 +1,7 @@
 import { Download, Star } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Link, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
+import { useOutletContext, useParams, useSearchParams } from 'react-router-dom'
 import { download, useGet, useSend } from '../lib/api'
-import { useAuth } from '../lib/auth'
 import { useQuote, type Site, type Stay } from '../lib/booking'
 import { m, useI18n } from '../lib/i18n'
 import { Compare } from '../ui/Changes'
@@ -17,7 +16,7 @@ const NEXT: Record<string, string> = {
 export default function Booking() {
   const site = useOutletContext<Site>()
   const { ref } = useParams(), [sp] = useSearchParams()
-  const { t, money, date, time, loc } = useI18n(), { user } = useAuth()
+  const { t, money, date, time, loc } = useI18n()
   const url = `/api/client/reservations/${ref}`
   const { data: r, error, refetch } = useGet(url, { live: true })
   const { send, busy } = useSend()
@@ -30,12 +29,11 @@ export default function Booking() {
   const canModify = ['pending', 'under_review', 'confirmed'].includes(r.status) && !r.checked_in_at && !mine && r.arrival >= site.today
   const Sec = ({ title, children }: { title: string; children: ReactNode }) => <section className="border-t border-line pt-6"><h2 className="mb-4 font-display text-2xl text-navy">{title}</h2>{children}</section>
   return <div className="wrap max-w-6xl py-10 lg:py-16">
-    {user?.role === 'client' && <Link to="/account" className="text-sm text-mute hover:underline">{t('All my bookings')}</Link>}
-    <h1 className="mt-2 font-display text-4xl text-navy sm:text-5xl">{sp.get('new') ? t('Thank you, we have your request') : t('Your booking')}</h1>
+    <h1 className="font-display text-4xl text-navy sm:text-5xl">{sp.get('new') ? t('Thank you, we have your request') : t('Your booking')}</h1>
     <p className="mt-4 max-w-2xl text-lg">{t(NEXT[r.status])}</p>
     {r.decision_reason && ['rejected', 'cancelled'].includes(r.status) && <p className="mt-2 text-mute">{r.decision_reason}</p>}
     <dl className="mt-8 grid grid-cols-2 border border-line bg-white sm:grid-cols-4 [&>div]:p-5 [&_dt]:text-sm [&_dt]:text-mute"><div><dt>{t('Reference')}</dt><dd className="tnum mt-1 font-semibold tracking-wide select-all">{r.reference}</dd></div><div><dt>{t('Status')}</dt><dd className="mt-1"><Status value={r.status} /></dd></div><div><dt>{t('Payment')}</dt><dd className="mt-1"><Status value={r.payment_status} /></dd></div><div><dt>{t('Stay')}</dt><dd className="mt-1">{date(r.arrival, { day: 'numeric', month: 'short' })} – {date(r.departure)}</dd></div></dl>
-    {sp.get('new') && !user && <p className="mt-4 text-sm text-mute">{t('Save your reference. You need it, with your email, to come back to this booking.')}</p>}
+    {sp.get('new') && <p className="mt-4 text-sm text-mute">{t('Save your reference. You need it, with your email, to come back to this booking.')}</p>}
 
     {proposal && <section className="mt-8 border-2 border-gold bg-ivory p-5 sm:p-7"><h2 className="font-display text-2xl text-navy">{t('Please review this change')}</h2>{proposal.message && <p className="my-3 max-w-prose">{proposal.message}</p>}<div className="my-5"><Compare before={proposal.before} after={proposal.proposed} /></div>
       <div className="flex flex-wrap gap-3"><Button busy={busy} onClick={() => act('respond', { accept: true }, m('Thank you. Your booking is confirmed.'))}>{t('Accept and confirm')}</Button><Button variant="outline" onClick={() => setDlg('decline')}>{t('Decline')}</Button></div></section>}

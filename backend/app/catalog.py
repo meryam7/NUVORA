@@ -48,7 +48,7 @@ RES = {
         extra="(select p.code from promo_codes p where p.id = t.promo_code_id) promo_code",
         fields=dict(kind=ENUM("popup", "banner", **REQ), template=ENUM("classic", "split", "midnight", "coastal", default="classic"), title=S(120, **REQ), description=TEXT, image=URL,
                     discount_percent={"type": "int", "min": 1, "max": 100}, promo_code_id={"type": "uuid"}, cta_label=S(40), cta_url=URL, placement=ENUM("home", "rooms", "all", default="home"),
-                    audience=ENUM("all", "visitors", "clients", "returning", default="all"), starts_on=DATE, ends_on=DATE, active=BOOL(False), i18n=I18N)),
+                    starts_on=DATE, ends_on=DATE, active=BOOL(False), i18n=I18N)),
     "expenses": dict(table="expenses", label="description", perm="finance.view", search=["description", "vendor", "category"], order="t.spent_on desc, t.created_at desc", filters=["category"], date="spent_on",
         extra="(select f.original_name from files f where f.id = t.file_id) file_name", owner="created_by",
         fields=dict(category=ENUM(*EXPENSES, **REQ), amount={"type": "num", "min": money("0.01"), **REQ}, spent_on={"type": "date", **REQ}, description=TEXT, vendor=S(120), file_id={"type": "uuid"}, is_demo=BOOL(False))),

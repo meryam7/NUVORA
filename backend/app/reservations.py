@@ -3,7 +3,7 @@ from datetime import timedelta
 from flask import Blueprint, g, jsonify, request, Response
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from . import config, db, mailer, pdfs, pricing
-from .auth import can, client_only, rate_limit, require
+from .auth import can, rate_limit, require
 from .util import ApiError, arg_date, audit, body, clean, is_uuid, like, money, notify, paged, to_plain
 
 bp = Blueprint("reservations", __name__, url_prefix="/api")
@@ -112,8 +112,6 @@ def locked(rid):
     return r
 
 def tell_client(r, title, text, email_paragraphs=None):
-    if r["user_id"]:
-        notify("reservation", title, text, f"/account/bookings/{r['reference']}", user_id=r["user_id"])
     link = f"{config.APP_URL}/track?ref={r['reference']}"
     mailer.send(r["contact_email"], f"{title} · {r['reference']}", f"Dear {r['contact_name']},",
                 email_paragraphs or [text], ("View your booking", link))
@@ -193,9 +191,8 @@ def submit():
                            max_nights=max(i["nights"] for i in quote["items"]))
     client = db.one("select * from clients where lower(email) = %s", [c["email"]]) or \
         db.insert("clients", {k: c[k] for k in ("full_name", "email", "phone", "country")})
-    is_client = g.user and g.user["role"] == "client"
     r = db.insert("reservations", totals(quote) | {
-        "reference": new_reference(), "client_id": client["id"], "user_id": g.user["id"] if is_client else None,
+        "reference": new_reference(), "client_id": client["id"],
         "contact_name": c["full_name"], "contact_email": c["email"], "contact_phone": c["phone"], "contact_country": c["country"],
         "special_requests": c["special_requests"], "arrival_time": c["arrival_time"], "locale": c["locale"],
         "original_request": to_plain(quote | {"contact": c})})
@@ -218,13 +215,11 @@ def track():
         raise ApiError("No booking matches this email and reference.", 404)
     return jsonify(reference=r["reference"], token=signer.dumps(str(r["id"])))
 
-# ---------- client (account owner, or guest holding a booking token) ----------
+# ---------- client (holds a booking token, obtained with the reference and email) ----------
 
 def own(ref, lock=False):
     r = db.one("select * from reservations where reference = %s" + (" for update" if lock else ""), [ref])
     if r:
-        if g.user and g.user["role"] == "client" and r["user_id"] == g.user["id"]:
-            return r
         token = request.headers.get("X-Booking-Token")
         if token:
             try:
@@ -233,27 +228,6 @@ def own(ref, lock=False):
             except BadSignature:
                 pass
     raise ApiError("Booking not found. Please enter your email and reference again.", 404)
-
-@bp.get("/client/reservations")
-@client_only
-def my_reservations():
-    return jsonify(rows=db.q("""select r.reference, r.status, r.payment_status, r.arrival, r.departure, r.total, r.created_at,
-        (select string_agg(distinct c.name, ', ') from reservation_items i join room_categories c on c.id=i.category_id where i.reservation_id=r.id) rooms,
-        (select c.images->>0 from reservation_items i join room_categories c on c.id=i.category_id where i.reservation_id=r.id order by i.sort limit 1) image,
-        exists(select 1 from reservation_changes x where x.reservation_id=r.id and x.status='pending') has_pending_change
-        from reservations r where r.user_id = %s order by r.arrival desc""", [g.user["id"]]))
-
-@bp.post("/client/claim")
-@client_only
-def claim():
-    rate_limit("track", 15, 300)
-    d = clean(body(), {"email": {"type": "email", "required": True}, "reference": {"type": "str", "required": True, "max": 20}})
-    r = db.one("""update reservations set user_id = %s where reference = upper(%s) and lower(contact_email) = %s and user_id is null
-                  returning id, reference""", [g.user["id"], d["reference"], d["email"]])
-    if not r:
-        raise ApiError("No unclaimed booking matches this email and reference.", 404)
-    audit("claim", "reservation", r["id"], r["reference"])
-    return jsonify(reference=r["reference"])
 
 @bp.get("/client/reservations/<ref>")
 def client_detail(ref):
@@ -624,9 +598,6 @@ def add_payment(rid):
     refresh_payment_status(rid)
     audit("record_refund" if d["kind"] == "refund" else "record_payment", "payment", p["id"], r["reference"],
           after={k: d[k] for k in ("kind", "method", "amount", "paid_on", "is_demo")})
-    if r["user_id"]:
-        notify("payment", "Refund recorded" if d["kind"] == "refund" else "Payment received", f"{d['amount']:,.2f} on booking {r['reference']}",
-               f"/account/bookings/{r['reference']}", user_id=r["user_id"])
     return jsonify(detail(rid, True)), 201
 
 @bp.get("/staff/overview")
