@@ -27,12 +27,15 @@ export function Reset() {
   const { t } = useI18n(), [sp] = useSearchParams(), go = useNavigate()
   return <Page title={t('Choose a new password')}><SimpleForm fields={[['password', m('Password (8 characters or more)'), 'password', 'new-password']]} submit={m('Save password')} onSubmit={async f => { const r = await api('/api/auth/reset', 'POST', { ...f, token: sp.get('token') ?? '' }); go(`/${r.role}/login`) }} /></Page>
 }
-export function StaffLogin({ portal }: { portal: 'manager' | 'admin' }) {
-  const { t } = useI18n(), { user, setUser } = useAuth(), go = useNavigate(), next = useNext()
+type Portal = 'admin' | 'manager'
+export function StaffLogin({ portal: initial }: { portal: Portal }) {
+  const { t } = useI18n(), { user, setUser } = useAuth(), go = useNavigate(), next = useNext(), [portal, setPortal] = useState<Portal>(initial)
   if (user?.role === portal) return <Navigate to={next ?? homeOf(user)} replace />
   return <div className="grid min-h-dvh lg:grid-cols-2"><div className="relative hidden lg:block"><img src={portal === 'admin' ? '/images/night.webp' : '/images/hero.webp'} alt="" className="absolute inset-0 size-full object-cover" /></div>
-    <main className={`flex flex-col ${portal === 'admin' ? 'bg-beige/50' : ''}`}><div className="flex items-center justify-between p-6 text-navy sm:p-10"><Logo /><LangPicker /></div><div className="m-auto w-full max-w-sm px-6 pb-20"><h1 className="mb-8 font-display text-4xl text-navy">{t(portal === 'admin' ? 'Administration' : 'Hotel operations')}</h1>
-      <SimpleForm fields={[['email', m('Email'), 'email', 'email'], ['password', m('Password'), 'password', 'current-password']]} submit={m('Sign in')} onSubmit={async f => { const r = await api<{ user: User }>('/api/auth/login', 'POST', { ...f, portal }); await setUser(r.user); go(next ?? homeOf(r.user), { replace: true }) }}><p className="flex justify-between pt-2 text-sm"><Link className="underline underline-offset-4" to="/forgot-password">{t('Forgot your password?')}</Link><Link className="underline underline-offset-4" to={portal === 'admin' ? '/manager/login' : '/admin/login'}>{t(portal === 'admin' ? 'Manager sign-in' : 'Admin sign-in')}</Link></p></SimpleForm></div></main></div>
+    <main className="flex flex-col"><div className="flex items-center justify-between p-6 text-navy sm:p-10"><Logo /><LangPicker /></div><div className="m-auto w-full max-w-sm px-6 pb-20"><h1 className="mb-8 font-display text-4xl text-navy">{t('Sign in')}</h1>
+      <fieldset className="mb-6"><legend className="mb-2 text-sm font-medium text-navy">{t('Sign in as')}</legend><div className="grid grid-cols-2 border border-navy">
+        {([['admin', m('Administrator')], ['manager', m('Manager')]] as [Portal, string][]).map(([k, label]) => <label key={k} className="grid min-h-12 cursor-pointer place-items-center px-2 text-center text-navy has-checked:bg-navy has-checked:text-ivory has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold"><input type="radio" name="portal" className="sr-only" checked={portal === k} onChange={() => setPortal(k)} />{t(label)}</label>)}</div></fieldset>
+      <SimpleForm fields={[['email', m('Email'), 'email', 'email'], ['password', m('Password'), 'password', 'current-password']]} submit={m('Sign in')} onSubmit={async f => { const r = await api<{ user: User }>('/api/auth/login', 'POST', { ...f, portal }); await setUser(r.user); go(next ?? homeOf(r.user), { replace: true }) }}><p className="pt-2 text-sm"><Link className="underline underline-offset-4" to="/forgot-password">{t('Forgot your password?')}</Link></p></SimpleForm></div></main></div>
 }
 export function Track() {
   const { t } = useI18n(), go = useNavigate(), [sp] = useSearchParams()

@@ -37,7 +37,6 @@ Add to your stay|Complétez votre séjour|أضف إلى إقامتك
 Added|Ajouté|تمت الإضافة
 Added to your booking.|Ajouté à votre réservation.|أُضيف إلى حجزك.
 Address|Adresse|العنوان
-Admin sign-in|Connexion administrateur|دخول المدير العام
 Administration|Administration|الإدارة العامة
 Administrative|Administratif|إداري
 Administrative justification|Justificatif administratif|مبرر إداري
@@ -312,7 +311,6 @@ Holiday|Jour férié|عطلة
 Homepage|Accueil|الصفحة الرئيسية
 Hotel|Hôtel|الفندق
 Hotel change|Modification de l'hôtel|تعديل من الفندق
-Hotel operations|Gestion de l'hôtel|عمليات الفندق
 Housekeeping|Entretien des chambres|التدبير الفندقي
 Icon|Icône|الأيقونة
 If an account exists for this email, a reset link is on its way.|Si un compte existe pour cet e-mail, un lien de réinitialisation arrive.|إن وُجد حساب بهذا البريد فسيصل رابط إعادة التعيين.
@@ -362,7 +360,6 @@ Maintenance|Maintenance|الصيانة
 Make cover|Mettre en couverture|جعلها الغلاف
 Management|Direction|الإدارة
 Manager|Responsable|مدير
-Manager sign-in|Connexion responsable|دخول المديرين
 Managers|Responsables|المديرون
 Map link|Lien de la carte|رابط الخريطة
 Mark all as read|Tout marquer comme lu|تعليم الكل كمقروء
@@ -626,6 +623,9 @@ Show exactly what the guest first submitted|Voir la demande initiale du client|�
 Show on the homepage|Afficher sur l'accueil|العرض في الصفحة الرئيسية
 Showing the first {a} of {b}. Export to get all rows.|{a} premières lignes sur {b}. Exportez pour tout obtenir.|عرض أول {a} من {b}. صدّر للحصول على كل الصفوف.
 Sign in|Se connecter|تسجيل الدخول
+Sign in as|Se connecter en tant que|تسجيل الدخول بصفة
+This is an administrator account. Choose Administrator above.|Ce compte est un compte administrateur. Choisissez Administrateur ci-dessus.|هذا حساب مدير النظام. اختر الخيار المناسب أعلاه.
+This is a manager account. Choose Manager above.|Ce compte est un compte responsable. Choisissez Responsable ci-dessus.|هذا حساب مسؤول. اختر الخيار المناسب أعلاه.
 Sign out|Se déconnecter|تسجيل الخروج
 Since|Depuis|منذ
 Size in m²|Surface en m²|المساحة بالمتر المربع

@@ -64,9 +64,10 @@ def test_roles_are_isolated(anon, manager, admin):
 
 def test_login_portals_and_csrf(anon):
     body = {"email": "admin@nuvora.example", "password": "Nuvora-Admin-2026"}
-    anon.post("/api/auth/login", {**body, "portal": "manager"}, 401); anon.post("/api/auth/login", {**body, "portal": "client"}, 422)
+    assert "Choose Administrator" in anon.post("/api/auth/login", {**body, "portal": "manager"}, 401)["error"]
+    assert "Incorrect" in anon.post("/api/auth/login", {**body, "password": "x", "portal": "manager"}, 401)["error"]; anon.post("/api/auth/login", {**body, "portal": "client"}, 422)
     assert anon.c.post("/api/auth/login", json={**body, "portal": "admin"}).status_code == 403   # header missing
-    for _ in range(8): anon.post("/api/auth/login", {**body, "password": "x", "portal": "admin"}, 401)
+    for _ in range(7): anon.post("/api/auth/login", {**body, "password": "x", "portal": "admin"}, 401)
     anon.post("/api/auth/login", {**body, "portal": "admin"}, 429)
 
 def test_login_limit_counts_failures_only(app):

@@ -120,6 +120,8 @@ def login():
                        "portal": {"type": "enum", "options": ["manager", "admin"], "required": True}})
     u = db.one("select id, password_hash, role, status from users where lower(email) = %s", [d["email"]])
     ok = check_password_hash(u["password_hash"] if u else _DUMMY, d["password"])
+    if u and ok and u["role"] in ("manager", "admin") and u["role"] != d["portal"]:   # only said once the password is right
+        raise ApiError("This is an administrator account. Choose Administrator above." if u["role"] == "admin" else "This is a manager account. Choose Manager above.", 401)
     if not (u and ok and u["role"] == d["portal"]):
         raise ApiError("Incorrect email or password.", 401)
     if u["status"] != "active":
