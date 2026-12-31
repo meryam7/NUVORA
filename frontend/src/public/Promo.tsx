@@ -63,7 +63,7 @@ export function Promotions({ list, path }: { list: any[]; path: string }) {
   const X_ = ({ p, className }: { p: any; className: string }) => <button aria-label={t('Close')} onClick={() => close(p)} className={cx('absolute z-10 grid size-11 place-items-center', className)}><X size={20} /></button>
   return <>
     {banner && <div ref={bar} role="region" aria-label={t('Announcement')} className="sticky bottom-0 z-30"><X_ p={banner} className={cx('end-2 top-1/2 -translate-y-1/2', banner.template === 'midnight' ? 'text-ivory' : 'text-navy')} /><PromoCard p={banner} /></div>}
-    {popup && <dialog ref={ref} aria-label={popup.title} onCancel={() => close(popup)} onClick={e => e.target === ref.current && close(popup)} className="anim-rise relative m-auto w-[calc(100%-2rem)] max-w-fit bg-transparent p-0 shadow-2xl backdrop:bg-navy/60">
+    {popup && <dialog ref={ref} aria-label={popup.title} onCancel={() => close(popup)} onClick={e => e.target === ref.current && close(popup)} className="anim-rise fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-fit bg-transparent p-0 shadow-2xl backdrop:bg-navy/60">
       <X_ p={popup} className="end-2 top-2 bg-ivory/90 text-navy" /><PromoCard p={popup} onClose={() => close(popup)} /></dialog>}
   </>
 }
